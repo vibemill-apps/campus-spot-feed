@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<form method="GET" action="/" class="filter-bar">
+  <button type="submit" name="vibe" value="" class="filter-btn {% if vibe_filter == '' %}active{% endif %}">All Vibes</button>
+  <button type="submit" name="vibe" value="cramming" class="filter-btn {% if vibe_filter == 'cramming' %}active{% endif %}">😤 Cramming</button>
+  <button type="submit" name="vibe" value="casual" class="filter-btn {% if vibe_filter == 'casual' %}active{% endif %}">😎 Casual</button>
+  <button type="submit" name="time" value="today" class="filter-btn {% if time_filter == 'today' %}active{% endif %}">Today</button>
+  <button type="submit" name="time" value="week" class="filter-btn {% if time_filter == 'week' %}active{% endif %}">This Week</button>
+</form>
+
+{% for post in posts %}
+<div class="post-card">
+  <div class="post-title">{{ post.title }}</div>
+  <div class="meta">{{ post.location }} · {{ post.author.username }} · {{ post.created_at.strftime('%b %d, %Y') }}</div>
+  <div class="tags">
+    <span class="tag">🔊 Noise: {{ '⭐' * post.noise_level }}</span>
+    <span class="tag">📶 WiFi: {{ '⭐' * post.wifi_quality }}</span>
+    <span class="tag">🪑 Seats: {{ '⭐' * post.seat_availability }}</span>
+    <span class="tag">{{ '😤 Cramming' if post.vibe == 'cramming' else '😎 Casual' }}</span>
+  </div>
+  <p>{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</p>
+  {% if post.photo_url %}
+    <img src="{{ post.photo_url }}" alt="photo" style="max-width:100%;border-radius:8px;margin:0.5rem 0;">
+  {% endif %}
+  <div class="reactions">
+    <form method="POST" action="/posts/{{ post.id }}/react" style="display:inline;">
+      <input type="hidden" name="type" value="upvote">
+      <button class="reaction-btn">👍 {{ post.reaction_count() }}</button>
+    </form>
+    <a href="/posts/{{ post.id }}" style="text-decoration:none;color:inherit;">💬 {{ post.comment_count() }} comments</a>
+  </div>
+</div>
+{% else %}
+  <p style="text-align:center;color:#888;margin-top:2rem;">No reviews yet. Be the first!</p>
+{% endfor %}
+{% endblock %}
