@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="post-card">
+  <div class="post-title">{{ post.title }}</div>
+  <div class="meta">{{ post.location }} · {{ post.author.username }} · {{ post.created_at.strftime('%b %d, %Y at %I:%M %p') }}</div>
+  <div class="tags">
+    <span class="tag">🔊 Noise: {{ '⭐' * post.noise_level }}</span>
+    <span class="tag">📶 WiFi: {{ '⭐' * post.wifi_quality }}</span>
+    <span class="tag">🪑 Seats: {{ '⭐' * post.seat_availability }}</span>
+    <span class="tag">{{ '😤 Cramming' if post.vibe == 'cramming' else '😎 Casual' }}</span>
+  </div>
+  <p>{{ post.content }}</p>
+  {% if post.photo_url %}
+    <img src="{{ post.photo_url }}" alt="photo" style="max-width:100%;border-radius:8px;margin:0.5rem 0;">
+  {% endif %}
+  <div class="reactions">
+    <form method="POST" action="/posts/{{ post.id }}/react" style="display:inline;">
+      <input type="hidden" name="type" value="upvote">
+      <button class="reaction-btn">👍 {{ post.reaction_count() }}</button>
+    </form>
+  </div>
+</div>
+
+<h3>Comments ({{ post.comment_count() }})</h3>
+{% if current_user.is_authenticated %}
+  <form method="POST" action="/posts/{{ post.id }}/comment" style="margin-bottom:1.5rem;">
+    <textarea name="content" placeholder="Write a comment..." rows="2" style="width:100%;" required></textarea>
+    <button type="submit">Post Comment</button>
+  </form>
+{% else %}
+  <p><a href="/login">Login</a> to comment.</p>
+{% endif %}
+
+{% for comment in comments recursive %}
+<div style="margin-bottom:0.75rem;">
+  <div style="background:#f8fafc;padding:0.75rem;border-radius:8px;">
+    <strong>{{ comment.author.username }}</strong> <span class="meta">{{ comment.created_at.strftime('%b %d, %I:%M %p') }}</span>
+    <p style="margin:0.25rem 0;">{{ comment.content }}</p>
+    {% if current_user.is_authenticated %}
+    <form method="POST" action="/posts/{{ post.id }}/comment" style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+      <input type="hidden" name="parent_id" value="{{ comment.id }}">
+      <input type="text" name="content" placeholder="Reply..." style="flex:1;">
+      <button type="submit">Reply</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if comment.replies.count() > 0 %}
+    <div class="comment-thread">
+      {{ loop(comment.replies.order_by(comment.created_at.asc()).all()) }}
+    </div>
+  {% endif %}
+</div>
+{% else %}
+  <p style="color:#888;">No comments yet.</p>
+{% endfor %}
+{% endblock %}
+<!-- good enough -->
