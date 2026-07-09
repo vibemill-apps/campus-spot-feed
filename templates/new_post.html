@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>New Review</h2>
+<form method="POST" action="/new">
+  <label for="title">Title</label>
+  <input type="text" id="title" name="title" required>
+
+  <label for="location">Location</label>
+  <input type="text" id="location" name="location" placeholder="e.g. McFarland Library, Sayed Hall" required>
+
+  <label for="content">Review</label>
+  <textarea id="content" name="content" rows="4" required></textarea>
+
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+    <div style="flex:1;">
+      <label for="noise_level">Noise Level (1-5)</label>
+      <input type="number" id="noise_level" name="noise_level" min="1" max="5" value="3">
+    </div>
+    <div style="flex:1;">
+      <label for="wifi_quality">WiFi Quality (1-5)</label>
+      <input type="number" id="wifi_quality" name="wifi_quality" min="1" max="5" value="3">
+    </div>
+    <div style="flex:1;">
+      <label for="seat_availability">Seat Availability (1-5)</label>
+      <input type="number" id="seat_availability" name="seat_availability" min="1" max="5" value="3">
+    </div>
+  </div>
+
+  <label for="vibe">Vibe</label>
+  <select id="vibe" name="vibe">
+    <option value="casual">😎 Casual</option>
+    <option value="cramming">😤 Cramming</option>
+  </select>
+
+  <label for="photo_url">Photo URL (optional)</label>
+  <input type="url" id="photo_url" name="photo_url" placeholder="https://example.com/photo.jpg">
+
+  <button type="submit" style="margin-top:1rem;">Submit Review</button>
+</form>
+{% endblock %}
